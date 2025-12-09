@@ -53,6 +53,7 @@ source("./munge/08-clean_outliers_swedehf.R")
 
 write_parquet(flow, paste0("./data/clean-data/", rawdatav, "/flow_rs.parquet"))
 write_parquet(rsdata, paste0("./data/clean-data/", rawdatav, "/rsdata_rs.parquet"))
+write_parquet(targetdose, paste0("./data/clean-data/", rawdatav, "/targetdose.parquet"))
 
 # Prepare SCB -------------------------------------------------------------
 
