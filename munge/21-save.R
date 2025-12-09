@@ -79,7 +79,6 @@ save(
   list = c("rsdatafull", "flow", "ncontrols", "outcommeta", "ccimeta", "deathmeta", "targetdose")
 )
 
-
 # Version number
 
 version <- "500"
