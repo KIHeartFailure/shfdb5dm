@@ -1,4 +1,4 @@
-readsaswriteparquet <- function(path, filename, years, checkdups = FALSE, id, clean = TRUE,
+readsaswriteparquet <- function(path, filename, years, checkdups = TRUE, id, clean = TRUE,
                                 removeformats = TRUE, removelabels = TRUE, parquetname) {
   if (checkdups & missing(id)) {
     stop("Need id if should check for duplicates.")

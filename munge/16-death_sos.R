@@ -38,6 +38,8 @@ rsdata <- create_deathvar(
 
 
 deathmeta <- metaout
+deathmeta <- deathmeta %>%
+  mutate(Code = str_remove_all(Code, "\\^|\\(|\\)"))
 rm(metaout)
 
 rsdata <- rsdata %>%
