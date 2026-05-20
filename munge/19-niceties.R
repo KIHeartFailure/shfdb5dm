@@ -14,6 +14,7 @@ rsdata <- rsdata %>%
     sos_timeprevhosphf,
     sos_location,
     contains("sos_com"),
+    contains("sos_med"),
     contains("sos_out"),
     sos_deathcause
   )

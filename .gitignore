@@ -5,6 +5,9 @@
 # Session Data files
 .RData
 .Ruserdata
+*.parquet
+*.dta
+*.txt
 
 # RStudio files
 .Rproj.user/
@@ -29,4 +32,4 @@ data/
 docs/
 output/
 extra/
-*.txt
+.positai

@@ -72,16 +72,17 @@ targetdose <- bind_rows(
 outcommeta <- read_parquet(paste0("./data/clean-data/", rawdatav, "/outcommeta.parquet"))
 ccimeta <- read_parquet(paste0("./data/clean-data/", rawdatav, "/ccimeta.parquet"))
 deathmeta <- read_parquet(paste0("./data/clean-data/", rawdatav, "/deathmeta.parquet"))
+metalm <- read_parquet(paste0("./data/clean-data/", rawdatav, "/metalm.parquet"))
 ncontrols <- read_parquet(paste0("./data/clean-data/", rawdatav, "/ncontrols.parquet"))
 
 save(
   file = "./data/rsdata_for_webb.RData",
-  list = c("rsdatafull", "flow", "ncontrols", "outcommeta", "ccimeta", "deathmeta", "targetdose")
+  list = c("rsdatafull", "flow", "ncontrols", "outcommeta", "ccimeta", "deathmeta", "metalm", "targetdose")
 )
 
 # Version number
 
-version <- "501"
+version <- "503"
 
 assign(paste0("rsdata", version), rsdata)
 assign(paste0("rsdatafull", version), rsdatafull)

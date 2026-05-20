@@ -11,6 +11,7 @@ source(here::here("setup/setup.R"))
 sv <- read_parquet(paste0("./data/parquet-data/", rawdatav, "/sos/sv.parquet"))
 source("./munge/02-prep_nprsvdata.R")
 write_parquet(svlink, paste0("./data/clean-data/", rawdatav, "/prepsvlink.parquet"))
+write_parquet(sv, paste0("./data/clean-data/", rawdatav, "/prepsv.parquet"))
 
 # ov
 source(here::here("setup/setup.R"))
@@ -105,17 +106,46 @@ write_parquet(outcommeta, paste0("./data/clean-data/", rawdatav, "/outcommeta.pa
 write_parquet(ccimeta, paste0("./data/clean-data/", rawdatav, "/ccimeta.parquet"))
 write_parquet(deathmeta, paste0("./data/clean-data/", rawdatav, "/deathmeta.parquet"))
 
-# Final touches -----------------------------------------------------------
+# Add on medications -------------------------------------------------------
+
 source(here::here("setup/setup.R"))
 
 rsdata <- read_parquet(paste0("./data/clean-data/", rawdatav, "/rsdata_rs_scb_sos.parquet"))
+
+lmfunc <- function(nr){
+  lmtmp <- read_parquet(paste0("./data/parquet-data/", rawdatav, "/sos/lm", nr, ".parquet"), col_select = c(LopNr, EDATUM, ATC))
+  lmtmp <- lmtmp %>%
+    filter(str_detect(ATC, "^(A10BJ|A10BK)"))
+  gc()
+  return(lmtmp)
+}
+lm <- lmfunc(1)
+lm <- bind_rows(lm, lmfunc(2))
+lm <- bind_rows(lm, lmfunc(3))
+lm <- bind_rows(lm, lmfunc(4))
+lm <- bind_rows(lm, lmfunc(5))
+lm <- bind_rows(lm, lmfunc(6))
+lm <- bind_rows(lm, lmfunc(7))
+lm <- bind_rows(lm, lmfunc(8))
+lm <- bind_rows(lm, lmfunc(9))
+lm <- bind_rows(lm, lmfunc(10))
+
+source("./munge/17-med_sos.R")
+
+write_parquet(rsdata, paste0("./data/clean-data/", rawdatav, "/rsdata_rs_scb_sos_med.parquet"))
+write_parquet(metalm, paste0("./data/clean-data/", rawdatav, "/metalm.parquet"))
+
+# Final touches -----------------------------------------------------------
+source(here::here("setup/setup.R"))
+
+rsdata <- read_parquet(paste0("./data/clean-data/", rawdatav, "/rsdata_rs_scb_sos_med.parquet"))
 patreg <- read_parquet(paste0("./data/clean-data/", rawdatav, "/patreg.parquet"))
 flow <- read_parquet(paste0("./data/clean-data/", rawdatav, "/flow_rs_scb.parquet"))
 
-source("./munge/17-recat.R")
-source("./munge/18-niceties.R")
-source("./munge/19-selection-2.R")
-source("./munge/20-create-hfh_sos.R")
-source("./munge/21-save.R")
+source("./munge/18-recat.R")
+source("./munge/19-niceties.R")
+source("./munge/20-selection-2.R")
+source("./munge/21-create-hfh_sos.R")
+source("./munge/22-save.R")
 
 write_parquet(rsdata, paste0("./data/clean-data/", rawdatav, "/rsdata.parquet"))

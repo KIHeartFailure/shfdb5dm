@@ -37,9 +37,13 @@ ynnew <- function(newvar) {
   )
 }
 
+
 rsdata <- rsdata %>%
-  # mutate( # change to transmute when finished checking
-  transmute(
+  rowwise() %>%
+  mutate(shf_ivirondose = sum(FERRO_LAST_MG, FERRICDERISOMALTOSE_MG, na.rm = T)) %>%
+  ungroup() %>%
+  #mutate( # change to transmute when finished checking
+    transmute(
     lopnr = LopNr,
     shf_source = case_when(
       source == 3 & MIGRATED == 1 ~ 2,
@@ -169,6 +173,8 @@ rsdata <- rsdata %>%
       levels = 1:3,
       labels = c("HFrEF (<40)", "HFmrEF (40-49)", "HFpEF (>=50)")
     ),
+    shf_efdtm = coalesce(LVEF_DATE, EKODATE),
+    shf_efdtm = if_else(is.na(shf_ef), NA_Date_, shf_efdtm),
     shf_weight = coalesce(WEIGHT_24H, WEIGHT, VIKT),
     shf_weight_admvisit = WEIGHT,
     shf_weight_dis = WEIGHT_24H,
@@ -253,9 +259,21 @@ rsdata <- rsdata %>%
     # treatments iv
     shf_loopiv = ynnew(LOOP_DIURETIC),
     shf_loopivdtm = LOOP_DIURETIC_DATE,
-    shf_fcmiv = yncomb(JARNIV, FERROCARBOXYMALTOSIS),
-    shf_fcmivdose = coalesce(JARNMG, FERRO_LAST_MG),
-    shf_fcmivdtm = coalesce(JARNDATUM, FERRO_LAST_DATE),
+    shf_iviron = ynfac(case_when(
+      is.na(FERROCARBOXYMALTOSIS) & is.na(FERRICDERISOMALTOSE) & is.na(JARNIV) ~ NA_real_,
+      FERROCARBOXYMALTOSIS == "YES" | JARNIV == 1 | FERRICDERISOMALTOSE == "YES" ~ 1,
+      TRUE ~ 0
+    )),
+    shf_ivironsub = factor(case_when(
+      shf_iviron == "No" | is.na(shf_iviron) ~ NA_real_,
+      FERROCARBOXYMALTOSIS == "YES" & FERRICDERISOMALTOSE == "YES" ~ 1,
+      FERROCARBOXYMALTOSIS == "YES" | JARNIV == 1 ~ 2,
+      FERRICDERISOMALTOSE == "YES" ~ 3,
+      TRUE ~ NA_real_
+    ), levels = 1:3, labels = c("Both FCM and FDI", "FCM", "FDI")),
+    shf_ivirondose = coalesce(JARNMG, shf_ivirondose),
+    shf_ivirondose = if_else(shf_iviron == "No" | is.na(shf_iviron), NA_real_, shf_ivirondose),
+    shf_ivirondtm = pmin(JARNDATUM, FERRO_LAST_DATE, FERRICDERISOMALTOSE_DATE, na.rm = TRUE),
     shf_unplannedinotrope = factor(
       case_when(
         is.na(INOTROPTSTOD) & is.na(INOTROPE_SUPPORT) ~ NA_real_,
@@ -419,12 +437,12 @@ rsdata <- rsdata %>%
     ),
     shf_statin = yncomb(STATINER, STATIN),
     shf_nitrate = yncomb(NITRATER, LONG_ACTING_NITRATE),
-    shf_sglt2 = ynnew(SGLT2),
-    shf_sglt2sub = if_else(!is.na(shf_sglt2) & shf_sglt2 == "Yes",
+    shf_sglt2i = ynnew(SGLT2),
+    shf_sglt2isub = if_else(!is.na(shf_sglt2i) & shf_sglt2i == "Yes",
       str_to_title(SGLT2_SUBSTANCE),
       NA_character_
     ),
-    shf_sglt2dose = if_else(!is.na(shf_sglt2) & shf_sglt2 == "Yes",
+    shf_sglt2idose = if_else(!is.na(shf_sglt2i) & shf_sglt2i == "Yes",
       coalesce(SGLT2_DOSE_DAPAGLIFLOZIN, SGLT2_DOSE_KANAGLIFLOZIN, SGLT2_DOSE_EMPAGLIFLOZIN, SGLT2_DOSE_ERTUGLIFLOZIN),
       NA_real_
     ),
